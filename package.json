@@ -1,0 +1,18 @@
+{
+  "name": "couple-quiz-v2",
+  "version": "2.0.0",
+  "private": true,
+  "description": "同频 · 恋人间答：双人实时答题与互猜默契度",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test/room.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

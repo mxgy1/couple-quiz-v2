@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>同频 · 恋人间答</title>
+<link rel="icon" href="data:," />
+<link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="dot"></span>同频 · 恋人间答</div>
+  <div id="conn" class="conn">连接中…</div>
+</header>
+
+<main id="app">
+  <!-- 首页 -->
+  <section id="screen-home" class="screen">
+    <div class="hero">
+      <h1>你们的默契，<br />有几分？</h1>
+      <p class="sub">双人实时答题 · 先各自作答，再互猜对方 · 最后看板块默契度</p>
+    </div>
+    <div class="card">
+      <label class="label" for="name">你的昵称</label>
+      <input id="name" class="input" maxlength="16" placeholder="例如：小满" autocomplete="nickname" />
+      <button id="btn-create" class="btn primary block">创建房间</button>
+      <div class="or"><span>或加入对方的房间</span></div>
+      <div class="row">
+        <input id="code" class="input code" maxlength="6" inputmode="numeric" placeholder="房间码" />
+        <button id="btn-join" class="btn ghost">加入</button>
+      </div>
+    </div>
+    <p class="foot">房间数据只存在内存里，刷新可重连；服务器重启会清空。</p>
+  </section>
+
+  <!-- 选板块 -->
+  <section id="screen-setup" class="screen">
+    <div class="card roombar">
+      <div>
+        <div class="label">房间码</div>
+        <div id="room-code" class="code-big">----</div>
+      </div>
+      <button id="btn-copy" class="btn small ghost">复制邀请链接</button>
+    </div>
+
+    <div class="card">
+      <div class="row between">
+        <h2 class="h2">选择板块</h2>
+        <span id="pick-count" class="pill">已选 0 / 6</span>
+      </div>
+      <p class="hint">每人各自选，最少 1 个，最多 6 个。你答自己选的板块，对方猜你的答案。</p>
+      <div id="boards" class="boards"></div>
+
+      <div class="modes" id="modes">
+        <button class="mode active" data-mode="simple">
+          <b>简洁版</b><span>固定 30 题</span>
+        </button>
+        <button class="mode" data-mode="detail">
+          <b>详细版</b><span>板块越多题越多</span>
+        </button>
+      </div>
+      <div id="count-preview" class="preview">预计 30 题</div>
+      <button id="btn-confirm" class="btn primary block" disabled>确认，开始答题</button>
+      <p id="setup-note" class="hint center"></p>
+    </div>
+    <div class="card partner-card">
+      <div class="row between"><span class="label">对方</span><span id="partner-state">等待加入…</span></div>
+    </div>
+  </section>
+
+  <!-- 答题 / 猜题 -->
+  <section id="screen-play" class="screen">
+    <div class="progress-top">
+      <div class="row between">
+        <span id="play-kicker" class="kicker">第 1 阶段 · 我的答案</span>
+        <span id="play-counter" class="counter">1 / 30</span>
+      </div>
+      <div class="bar"><i id="play-bar"></i></div>
+    </div>
+    <div class="card question-card">
+      <div class="tags">
+        <span id="q-board" class="tag board-tag"></span>
+        <span id="q-sub" class="tag"></span>
+      </div>
+      <h2 id="q-text" class="q-text"></h2>
+      <div id="options" class="options"></div>
+      <div id="e-wrap" class="e-wrap" hidden>
+        <input id="e-input" class="input" maxlength="20" placeholder="补充你的答案（最多 20 字）" />
+        <span id="e-count" class="counter small">0 / 20</span>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button id="btn-prev" class="btn ghost">上一题</button>
+      <button id="btn-next" class="btn ghost">下一题</button>
+    </div>
+    <button id="btn-submit" class="btn primary block" disabled>提交本阶段</button>
+    <div class="partner-progress">
+      <span>对方进度</span>
+      <div class="bar thin"><i id="partner-bar"></i></div>
+      <span id="partner-count">0 / 0</span>
+    </div>
+  </section>
+
+  <!-- 可见性 -->
+  <section id="screen-reveal" class="screen">
+    <div class="card">
+      <h2 class="h2">给 TA 看哪些答案？</h2>
+      <p class="hint">默认全部可见。勾选“隐藏”的题，TA 在结果页只能看到你猜得对不对，看不到你选了什么。</p>
+      <div class="row gap">
+        <button id="btn-hide-all" class="btn small ghost">全部隐藏</button>
+        <button id="btn-show-all" class="btn small ghost">全部可见</button>
+      </div>
+      <div id="reveal-list" class="reveal-list"></div>
+      <button id="btn-reveal-done" class="btn primary block">确认，进入互猜</button>
+    </div>
+  </section>
+
+  <!-- 结果 -->
+  <section id="screen-result" class="screen">
+    <div class="card">
+      <h2 class="h2">各板块默契度</h2>
+      <div id="board-stats" class="board-stats"></div>
+    </div>
+    <div class="card result-hero">
+      <div class="label">总默契度</div>
+      <div class="ring" id="ring"><span id="ring-num">0%</span></div>
+      <div id="ring-sub" class="hint center"></div>
+    </div>
+    <div class="card">
+      <h2 class="h2">逐题对照</h2>
+      <p class="hint">选 E（其他）的题不计入分数；排序题按“TA 排在第一的那项”判分。</p>
+      <div id="details" class="details"></div>
+    </div>
+    <p id="rematch-note" class="hint center"></p>
+    <button id="btn-rematch" class="btn primary block">再来一局</button>
+    <button id="btn-home" class="btn ghost block">返回首页</button>
+  </section>
+</main>
+
+<div id="toast" class="toast" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>
